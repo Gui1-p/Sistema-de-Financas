@@ -1,4 +1,6 @@
 #include "fundos.h"
+#include <cmath>
+#include <QDate>
 
 //construtor
 Fundos::Fundos(string Nome, Data Abertura, double ValorAplicado, size_t Id) :
@@ -44,7 +46,10 @@ void Poupanca::SetRentabilidade(float Rentabilidade) {m_Rentabilidade = Rentabil
 double Poupanca::Saldo(vector<Transacao>& Transacoes)
 {
     double base = Fundos::Saldo(Transacoes); //se não colocar o fundos:: vira recursividade
-    return base * (1.0 + m_Rentabilidade / 100.0);
+    //juros compostos: a rentabilidade e ao ano, por isso os meses sao divididos por 12
+    QDate h = QDate::currentDate();
+    size_t meses = MesesEntre(m_Abertura, Data(h.day(), h.month(), h.year()));
+    return base * pow(1.0 + m_Rentabilidade / 100.0, meses / 12.0);
 }
 
 

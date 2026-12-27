@@ -11,3 +11,12 @@ size_t Data::GetAno() {return m_Ano; }
 void Data::SetDia(size_t Dia) {m_Dia = Dia;}
 void Data::SetMes(size_t Mes) {m_Mes = Mes;}
 void Data::SetAno(size_t Ano) {m_Ano = Ano;}
+
+//quantos meses completos existem entre duas datas
+size_t MesesEntre(Data Inicio, Data Fim)
+{
+    long total = ((long) Fim.GetAno() - (long) Inicio.GetAno()) * 12
+               + ((long) Fim.GetMes() - (long) Inicio.GetMes());
+    if (Fim.GetDia() < Inicio.GetDia()) total--; //o ultimo mes ainda nao completou
+    return total > 0 ? (size_t) total : 0;
+}

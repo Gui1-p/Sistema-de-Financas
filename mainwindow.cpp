@@ -4,6 +4,7 @@
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QDate>
+#include "dialoggerenciar.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -17,6 +18,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_Pessoa->Carregar();
 
+    m_Rosca = new GraficoRosca(this);
+    ui->verticalLayout_5->addWidget(m_Rosca, 1);
+    m_Fluxo = new GraficoFluxo(this);
+    ui->verticalLayout_6->addWidget(m_Fluxo, 1);
 
     AtualizarDashboard();
 
@@ -24,6 +29,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::AoAdicionarTransacao);
     connect(ui->pushButton_2, &QPushButton::clicked, this, &MainWindow::AoAdicionarObjetivo);
     connect(ui->pushButton_3, &QPushButton::clicked, this, &MainWindow::AoRegistrarFundo);
+    connect(ui->BotaoGerenciar, &QPushButton::clicked, this, &MainWindow::AoGerenciar);
 }
 
 MainWindow::~MainWindow()
@@ -44,15 +50,17 @@ void MainWindow::AtualizarDashboard()
     AtualizarMetas();
     AtualizarFundos();
     AtualizarCartao();
+    AtualizarFluxo();
+    m_Rosca->Definir(m_Pessoa->GastosPorCategoria(hoje.month(), hoje.year()));
 }
 
 void MainWindow::AoAdicionarTransacao()
 {
-    DialogTransacao dlg(this);
-    dlg.PreencherFundos(m_Pessoa->GetFundos());
+    DialogTransacao dialog(this);
+    dialog.PreencherFundos(m_Pessoa->GetFundos());
 
-    if (dlg.exec() == QDialog::Accepted) {
-        m_Pessoa->AdicionarTransacao(dlg.CriarTransacao());
+    if (dialog.exec() == QDialog::Accepted) {
+        m_Pessoa->AdicionarTransacao(dialog.CriarTransacao());
         m_Pessoa->Salvar();
         AtualizarDashboard();
     }
@@ -60,9 +68,9 @@ void MainWindow::AoAdicionarTransacao()
 
 void MainWindow::AoAdicionarObjetivo()
 {
-    DialogObjetivo dlg(this);
-    if (dlg.exec() == QDialog::Accepted) {
-        m_Pessoa->AdicionarObjetivo(dlg.CriarObjetivo());
+    DialogObjetivo dialog(this);
+    if (dialog.exec() == QDialog::Accepted) {
+        m_Pessoa->AdicionarObjetivo(dialog.CriarObjetivo());
         m_Pessoa->Salvar();
         AtualizarDashboard();
     }
@@ -77,6 +85,15 @@ void MainWindow::AoRegistrarFundo()
         AtualizarDashboard();
     }
 }
+
+void MainWindow::AoGerenciar()
+{
+    DialogGerenciar dialog(m_Pessoa, this);
+    dialog.exec();
+    AtualizarDashboard(); //o dialog ja salvou, aqui so redesenha
+}
+
+
 
 void MainWindow::AtualizarMetas()
 {
@@ -133,19 +150,47 @@ void MainWindow::AtualizarFundos()
 void MainWindow::AtualizarCartao()
 {
     CartaoCredito* cartao = m_Pessoa->AcharCartao();
-    if (!cartao) return;                                  // sem cartão cadastrado
+    if (!cartao) { //sem cartão cadastrado
+        ui->ValorFatura->setText("Nenhum cartão");
+        ui->BarraLimite->setValue(0);
+        ui->LimiteInfo->setText("");
+        ui->Disponivel->setText("");
+        ui->Vencimento->setText("Registre um fundo do tipo cartão");
+        return;
+    }
 
     vector<Transacao>& Movimentacao = m_Pessoa->GetTransacoes();
     int percentual = (int) cartao->PercentualLimiteUsado(Movimentacao);
 
     ui->ValorFatura->setText(QString("R$ %1").arg(cartao->Fatura(Movimentacao), 0, 'f', 2));
     ui->BarraLimite->setRange(0, 100);
-    ui->BarraLimite->setValue(percentual);
+    ui->BarraLimite->setValue(qBound(0, percentual, 100)); //a barra ignora valores fora do intervalo
     ui->LimiteInfo->setText(QString("Limite usado · %1%").arg(percentual));
     ui->Disponivel->setText(QString("R$ %1 disponível").arg(cartao->LimiteDisponivel(Movimentacao), 0, 'f', 2));
 
-    Data v = cartao->GetVencimento();
-    ui->Vencimento->setText(QString("Vence em %1/%2")
-        .arg(v.GetDia(), 2, 10, QChar('0'))
-        .arg(v.GetMes(), 2, 10, QChar('0')));
+    //do vencimento só o dia importa: procura a próxima vez que ele acontece
+    int dia = (int) cartao->GetVencimento().GetDia();
+    QDate hoje = QDate::currentDate();
+    QDate mes(hoje.year(), hoje.month(), 1);
+    QDate proximo(mes.year(), mes.month(), qMin(dia, mes.daysInMonth()));
+    if (proximo < hoje) {
+        mes = mes.addMonths(1);
+        proximo = QDate(mes.year(), mes.month(), qMin(dia, mes.daysInMonth()));
+    }
+    ui->Vencimento->setText("Vence em " + proximo.toString("dd/MM"));
+}
+
+//entradas e saídas dos últimos 6 meses, do mais antigo para o atual
+void MainWindow::AtualizarFluxo()
+{
+    QStringList nomes = {"Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"};
+    QVector<double> entradas, saidas;
+    QStringList meses;
+    for (int i = 5; i >= 0; i--) {
+        QDate d = QDate::currentDate().addMonths(-i);
+        entradas << m_Pessoa->Entradas(d.month(), d.year());
+        saidas << m_Pessoa->Saidas(d.month(), d.year());
+        meses << nomes[d.month() - 1];
+    }
+    m_Fluxo->Definir(entradas, saidas, meses);
 }

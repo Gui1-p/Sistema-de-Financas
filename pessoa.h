@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <map>
 #include "classes_auxiliares.h"
 #include "fundos.h"
 #include "transacao.h"
@@ -42,10 +43,12 @@ public:
     vector<Objetivo>& GetObjetivos();
 
     Fundos* BuscarFundo(size_t Id);
+    bool FundoEmUso(size_t Id);
 
     double SaldoTotal();
     double Entradas(size_t Mes, size_t Ano);
     double Saidas(size_t Mes, size_t Ano);
+    map<string, double> GastosPorCategoria(size_t Mes, size_t Ano);
 
     void Salvar();
     bool Carregar();

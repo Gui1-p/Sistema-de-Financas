@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>Nova Transação</string>
   </property>
   <property name="styleSheet">
    <string notr="true">QFrame {
@@ -168,7 +168,7 @@ QPushButton#EntradaSelect:checked, QPushButton#SaidaSelect:checked {
        <enum>Qt::Orientation::Horizontal</enum>
       </property>
       <property name="standardButtons">
-       <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Save</set>
+       <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
       </property>
       <property name="centerButtons">
        <bool>true</bool>

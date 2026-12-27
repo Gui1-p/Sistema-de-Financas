@@ -6,6 +6,8 @@
 #include "dialogtransacao.h"
 #include "dialogobjetivo.h"
 #include "dialogfundos.h"
+#include "graficorosca.h"
+#include "graficofluxo.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -25,15 +27,19 @@ private slots: // esse private slots é uma espécie de semaphore do mROS
     void AoAdicionarTransacao();
     void AoAdicionarObjetivo();
     void AoRegistrarFundo();
+    void AoGerenciar();
 
 private:
     Ui::MainWindow *ui;
     Pessoa * m_Pessoa;
+    GraficoRosca* m_Rosca;
+    GraficoFluxo* m_Fluxo;
 
     void CarregarDadosExemplo();
     void AtualizarDashboard();
     void AtualizarMetas();
     void AtualizarFundos();
     void AtualizarCartao();
+    void AtualizarFluxo();
 };
 #endif // MAINWINDOW_H

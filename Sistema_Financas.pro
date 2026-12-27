@@ -9,9 +9,12 @@ CONFIG += c++17
 SOURCES += \
     classes_auxiliares.cpp \
     dialogfundos.cpp \
+    dialoggerenciar.cpp \
     dialogobjetivo.cpp \
     dialogtransacao.cpp \
     fundos.cpp \
+    graficofluxo.cpp \
+    graficorosca.cpp \
     main.cpp \
     mainwindow.cpp \
     objetivo.cpp \
@@ -21,9 +24,12 @@ SOURCES += \
 HEADERS += \
     classes_auxiliares.h \
     dialogfundos.h \
+    dialoggerenciar.h \
     dialogobjetivo.h \
     dialogtransacao.h \
     fundos.h \
+    graficofluxo.h \
+    graficorosca.h \
     mainwindow.h \
     objetivo.h \
     pessoa.h \
@@ -31,6 +37,7 @@ HEADERS += \
 
 FORMS += \
     dialogfundos.ui \
+    dialoggerenciar.ui \
     dialogobjetivo.ui \
     dialogtransacao.ui \
     mainwindow.ui
@@ -39,3 +46,5 @@ FORMS += \
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+DISTFILES +=

@@ -18,6 +18,10 @@ public:
 
     void PreencherFundos(vector<Fundos*>& ListaFundos);
     Transacao CriarTransacao();
+    void Preencher(Transacao& T); //usado para editar
+
+public slots:
+    void accept() override; //chamado pelo OK
 
 private:
     Ui::DialogTransacao *ui;

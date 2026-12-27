@@ -15,10 +15,10 @@ private:
     Data m_Data;
     TipoTransacao m_Tipo;
     FormaPagamento m_FormaPagamento;
-    float m_Valor;
+    double m_Valor;
     size_t m_FundId;
 public:
-    Transacao(string Nome, string Detalhes, string Categoria, Data Data, TipoTransacao Tipo, FormaPagamento FormaPagamento, float Valor, size_t FundId);
+    Transacao(string Nome, string Detalhes, string Categoria, Data Data, TipoTransacao Tipo, FormaPagamento FormaPagamento, double Valor, size_t FundId);
 
     string GetNome();
     string GetDetalhes();
@@ -26,7 +26,7 @@ public:
     Data GetData();
     TipoTransacao GetTipoTransacao();
     FormaPagamento GetFormaPagamento();
-    float GetValor();
+    double GetValor();
     size_t GetFundId();
 
 
@@ -36,7 +36,7 @@ public:
     void SetData(Data Data);
     void SetTipoTransacao(TipoTransacao Tipo);
     void SetFormaPagamento(FormaPagamento FormaPagamento);
-    void SetValor(float Valor);
+    void SetValor(double Valor);
     void SetFundId(size_t FundId);
 };
 

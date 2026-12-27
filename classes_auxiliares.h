@@ -25,5 +25,6 @@ public:
     void SetMes(size_t Ano);
 };
 
+size_t MesesEntre(Data Inicio, Data Fim);
 
 #endif // CLASSES_AUXILIARES_H

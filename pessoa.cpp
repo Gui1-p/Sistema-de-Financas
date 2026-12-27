@@ -2,6 +2,9 @@
 #include <QFile>
 #include <QTextStream>
 #include <QStringList>
+#include <QStandardPaths>
+#include <QCoreApplication>
+#include <QDir>
 
 Pessoa::Pessoa(string Nome, Data Nascimento) : m_Nome(Nome), m_Data_nascimento(Nascimento){}
 
@@ -36,6 +39,25 @@ Fundos* Pessoa::BuscarFundo(size_t Id){
     return nullptr;
 }
 
+//serve para nao excluir um fundo que ainda tem transacoes
+bool Pessoa::FundoEmUso(size_t Id){
+    for(Transacao& T: m_Transacoes){
+        if(T.GetFundId() == Id) return true;
+    }
+    return false;
+}
+
+//soma as saidas do mes separadas pelo nome da categoria
+map<string, double> Pessoa::GastosPorCategoria(size_t Mes, size_t Ano){
+    map<string, double> gastos;
+    for(Transacao& T: m_Transacoes){
+        if(T.GetTipoTransacao() != TipoTransacao::Saida) continue;
+        if(T.GetData().GetMes() != Mes || T.GetData().GetAno() != Ano) continue;
+        gastos[T.GetCategoria()] += T.GetValor();
+    }
+    return gastos;
+}
+
 double Pessoa::SaldoTotal(){
     double total = 0;
     for(Fundos* fundo: m_Fundos){
@@ -66,9 +88,27 @@ double Pessoa::Saidas(size_t Mes, size_t Ano){
     return total;
 }
 
+//o ; separa os campos e o enter separa as linhas, entao nenhum dos dois pode ir dentro de um texto
+static QString Campo(string Texto)
+{
+    QString s = QString::fromStdString(Texto);
+    s.replace(';', ',');
+    s.replace('\n', ' ');
+    s.replace('\r', ' ');
+    return s;
+}
+
+//pasta fixa do usuario (%APPDATA%/Sistema_Financas), nao depende de onde o app foi aberto
+static QString CaminhoDados()
+{
+    QString pasta = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(pasta);
+    return pasta + "/dados.txt";
+}
+
 void Pessoa::Salvar()
 {
-    QFile arq("dados.txt");
+    QFile arq(CaminhoDados());
     if (!arq.open(QIODevice::WriteOnly | QIODevice::Text)) return;
 
     QTextStream saida(&arq);
@@ -84,7 +124,7 @@ void Pessoa::Salvar()
         Data a = f->GetAbertura();
 
         saida << "FUNDO;" << tipo << ";"
-            << QString::fromStdString(f->GetNome()) << ";"
+            << Campo(f->GetNome()) << ";"
             << (qulonglong) a.GetDia() << ";" << (qulonglong) a.GetMes() << ";" << (qulonglong) a.GetAno() << ";"
             << f->GetValorAplicado() << ";"
             << (qulonglong) f->GetId();
@@ -115,9 +155,9 @@ void Pessoa::Salvar()
     for (Transacao& t : m_Transacoes) {
         Data d = t.GetData();
         saida << "TRANSACAO;"
-            << QString::fromStdString(t.GetNome()) << ";"
-            << QString::fromStdString(t.GetDetalhes()) << ";"
-            << QString::fromStdString(t.GetCategoria()) << ";"
+            << Campo(t.GetNome()) << ";"
+            << Campo(t.GetDetalhes()) << ";"
+            << Campo(t.GetCategoria()) << ";"
             << (qulonglong) d.GetDia() << ";" << (qulonglong) d.GetMes() << ";" << (qulonglong) d.GetAno() << ";"
             << (int) t.GetTipoTransacao() << ";"
             << (int) t.GetFormaPagamento() << ";"
@@ -129,9 +169,9 @@ void Pessoa::Salvar()
     for (Objetivo& o : m_Objetivos) {
         Data d = o.GetDataLimite();
         saida << "OBJETIVO;"
-            << QString::fromStdString(o.GetNome()) << ";"
+            << Campo(o.GetNome()) << ";"
             << (qulonglong) d.GetDia() << ";" << (qulonglong) d.GetMes() << ";" << (qulonglong) d.GetAno() << ";"
-            << QString::fromStdString(o.GetDetalhes()) << ";"
+            << Campo(o.GetDetalhes()) << ";"
             << o.GetValorAlvo() << ";"
             << o.GetValorAtual() << "\n";
     }
@@ -141,7 +181,12 @@ void Pessoa::Salvar()
 
 bool Pessoa::Carregar()
 {
-    QFile arq("dados.txt");
+    //na primeira vez, traz o dados.txt antigo que ficava ao lado do executavel
+    QString antigo = QCoreApplication::applicationDirPath() + "/dados.txt";
+    if (!QFile::exists(CaminhoDados()) && QFile::exists(antigo))
+        QFile::copy(antigo, CaminhoDados());
+
+    QFile arq(CaminhoDados());
 
     if(!arq.open(QIODevice::ReadOnly | QIODevice::Text)) return false; //o ::text serve para garantir que o /n do SO sera convertido para o /n padrao
 
@@ -182,7 +227,7 @@ bool Pessoa::Carregar()
                 partes[1].toStdString(), partes[2].toStdString(), partes[3].toStdString(), d,
                 (TipoTransacao) partes[7].toInt(),
                 (FormaPagamento) partes[8].toInt(),
-                partes[9].toFloat(),
+                partes[9].toDouble(),
                 partes[10].toULongLong()));
         }
         else if (partes[0] == "OBJETIVO" && partes.size() >= 8) {//compara se é objetivo e se o tamanho ta ok

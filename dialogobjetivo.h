@@ -17,6 +17,10 @@ public:
     ~DialogObjetivo();
 
     Objetivo CriarObjetivo();
+    void Preencher(Objetivo& O); //usado para editar
+
+public slots:
+    void accept() override; //chamado pelo OK
 
 private:
     Ui::DialogObjetivo *ui;

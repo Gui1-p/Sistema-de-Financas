@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DialogGerenciar</class>
+ <widget class="QDialog" name="DialogGerenciar">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>820</width>
+    <height>520</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Gerenciar</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QDialog {
+    background-color: rgb(18, 16, 28);
+}
+QTabWidget::pane {
+    border: 1px solid rgb(42, 36, 56);
+    border-radius: 6px;
+}
+QTabWidget QWidget {
+    background-color: rgb(18, 16, 28);
+}
+QTabBar::tab {
+    background-color: rgb(26, 23, 38);
+    color: rgb(160, 155, 180);
+    padding: 8px 18px;
+}
+QTabBar::tab:selected {
+    background-color: rgb(124, 58, 237);
+    color: rgb(255, 255, 255);
+}
+QTableWidget {
+    background-color: rgb(22, 19, 31);
+    color: rgb(230, 226, 240);
+    gridline-color: rgb(42, 36, 56);
+    border: none;
+    selection-background-color: rgb(124, 58, 237);
+    selection-color: rgb(255, 255, 255);
+}
+QHeaderView::section {
+    background-color: rgb(26, 23, 38);
+    color: rgb(160, 155, 180);
+    border: none;
+    padding: 6px;
+}
+QPushButton {
+    background-color: rgb(26, 23, 38);
+    color: rgb(230, 226, 240);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-weight: 600;
+}
+QPushButton:hover {
+    background-color: rgb(42, 36, 56);
+}</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutPrincipal">
+   <item>
+    <widget class="QTabWidget" name="Abas">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="AbaTransacoes">
+      <attribute name="title">
+       <string>Transações</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutTransacoes">
+       <item>
+        <widget class="QTableWidget" name="TabelaTransacoes">
+         <property name="editTriggers">
+          <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="AbaFundos">
+      <attribute name="title">
+       <string>Fundos</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutFundos">
+       <item>
+        <widget class="QTableWidget" name="TabelaFundos">
+         <property name="editTriggers">
+          <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="AbaObjetivos">
+      <attribute name="title">
+       <string>Objetivos</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutObjetivos">
+       <item>
+        <widget class="QTableWidget" name="TabelaObjetivos">
+         <property name="editTriggers">
+          <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layoutBotoes">
+      <item>
+       <widget class="QPushButton" name="BotaoEditar">
+        <property name="text">
+         <string>Editar</string>
+        </property>
+        <property name="autoDefault">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="BotaoExcluir">
+        <property name="text">
+         <string>Excluir</string>
+        </property>
+        <property name="autoDefault">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="espaco">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="BotaoFechar">
+        <property name="text">
+         <string>Fechar</string>
+        </property>
+        <property name="autoDefault">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

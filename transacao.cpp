@@ -1,6 +1,6 @@
 #include "transacao.h"
 
-Transacao::Transacao(string Nome, string Detalhes, string Categoria, Data Data, TipoTransacao Tipo, FormaPagamento FormaPagamento, float Valor, size_t FundId) :
+Transacao::Transacao(string Nome, string Detalhes, string Categoria, Data Data, TipoTransacao Tipo, FormaPagamento FormaPagamento, double Valor, size_t FundId) :
     m_Nome(Nome), m_Detalhes(Detalhes), m_Categoria(Categoria), m_Data(Data), m_Tipo(Tipo), m_FormaPagamento(FormaPagamento), m_Valor(Valor), m_FundId(FundId) {};
 
 
@@ -12,7 +12,7 @@ string Transacao::GetCategoria() {return m_Categoria;}
 Data Transacao::GetData()  {return m_Data;}
 TipoTransacao Transacao::GetTipoTransacao() {return m_Tipo;}
 FormaPagamento Transacao::GetFormaPagamento() {return m_FormaPagamento;}
-float Transacao::GetValor() {return m_Valor;}
+double Transacao::GetValor() {return m_Valor;}
 size_t Transacao::GetFundId() {return m_FundId;};
 
 //Sets
@@ -23,5 +23,5 @@ void Transacao::SetCategoria(string Categoria) {m_Categoria = Categoria;}
 void Transacao::SetData(Data Data) {m_Data = Data;}
 void Transacao::SetTipoTransacao(TipoTransacao Tipo) {m_Tipo = Tipo;}
 void Transacao::SetFormaPagamento(FormaPagamento FormaPagamento) {m_FormaPagamento = FormaPagamento;}
-void Transacao::SetValor(float Valor) { m_Valor = Valor;}
+void Transacao::SetValor(double Valor) { m_Valor = Valor;}
 void Transacao::SetFundId(size_t FundId){ m_FundId = FundId;}
